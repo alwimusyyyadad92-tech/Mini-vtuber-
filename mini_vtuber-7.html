@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mini VTuber</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; overflow: hidden;
+    background: linear-gradient(160deg,#17152b,#302653);
+    font-family: Arial, sans-serif; color: white;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .stage {
+    width: min(92vw, 430px); height: min(92vh, 760px);
+    position: relative; display: flex; align-items: center; justify-content: center;
+  }
+  video {
+    position: absolute; width: 1px; height: 1px; opacity: 0;
+  }
+  .avatar {
+    position: relative; width: 230px; height: 330px;
+    transform-origin: 50% 25%;
+    transition: transform .12s ease;
+  }
+  .hair-back {
+    position:absolute; left:20px; top:35px; width:190px; height:220px;
+    background:#22243b; border-radius: 48% 48% 42% 42%;
+    box-shadow: 0 8px 0 #151628;
+  }
+  .face {
+    position:absolute; left:38px; top:48px; width:154px; height:175px;
+    background:#f3c6a9; border-radius:48% 48% 45% 45%;
+    box-shadow: inset 0 -8px 0 rgba(150,70,60,.08);
+  }
+  .hair {
+    position:absolute; left:28px; top:28px; width:174px; height:105px;
+    background:#292b48; border-radius:55% 55% 35% 35%; z-index:4;
+  }
+  .bang { position:absolute; background:#292b48; z-index:5; }
+  .bang.one { left:52px; top:76px; width:55px; height:78px; border-radius:0 0 60% 35%; transform:rotate(10deg); }
+  .bang.two { left:104px; top:70px; width:52px; height:80px; border-radius:0 0 35% 55%; transform:rotate(-8deg); }
+  .ear { position:absolute; top:112px; width:28px; height:48px; background:#edb99d; border-radius:50%; }
+  .ear.l { left:27px; } .ear.r { right:27px; }
+  .eye { position:absolute; top:125px; width:27px; height:17px; background:#fff; border-radius:50%; z-index:6; overflow:hidden; }
+  .eye.l { left:68px; } .eye.r { right:68px; }
+  .pupil { width:10px; height:10px; background:#282544; border-radius:50%; margin:4px auto; }
+  .brow { position:absolute; top:113px; width:34px; height:5px; background:#4b3040; border-radius:5px; z-index:7; }
+  .brow.l { left:64px; transform:rotate(5deg); } .brow.r { right:64px; transform:rotate(-5deg); }
+  .mouth {
+    position:absolute; left:99px; top:176px; width:30px; height:8px;
+    background:#9b4d62; border-radius:0 0 18px 18px; z-index:7;
+    transition:height .08s ease;
+  }
+  .body {
+    position:absolute; left:35px; top:215px; width:160px; height:115px;
+    background:#6e5aa6; border-radius:35px 35px 15px 15px;
+  }
+  .collar { position:absolute; left:72px; top:0; width:56px; height:35px; background:#f0d9ed; clip-path:polygon(0 0,100% 0,70% 100%,30% 100%); }
+  .badge {
+    position:absolute; bottom:18px; left:50%; transform:translateX(-50%);
+    padding:7px 12px; background:rgba(0,0,0,.3); border-radius:20px;
+    font-size:13px; backdrop-filter:blur(5px);
+  }
+  .hint {
+    position:absolute; bottom:10px; left:50%; transform:translateX(-50%);
+    width:90%; text-align:center; font-size:12px; opacity:.75;
+  }
+  .status {
+    position:absolute; top:12px; left:50%; transform:translateX(-50%);
+    background:rgba(0,0,0,.35); padding:8px 12px; border-radius:20px; font-size:12px;
+  }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="status" id="status">Menunggu kamera…</div>
+  <video id="camera" autoplay playsinline muted></video>
+
+  <div class="avatar" id="avatar">
+    <div class="hair-back"></div>
+    <div class="ear l"></div><div class="ear r"></div>
+    <div class="face"></div>
+    <div class="hair"></div>
+    <div class="bang one"></div><div class="bang two"></div>
+    <div class="brow l"></div><div class="brow r"></div>
+    <div class="eye l"><div class="pupil"></div></div>
+    <div class="eye r"><div class="pupil"></div></div>
+    <div class="mouth" id="mouth"></div>
+    <div class="body"><div class="collar"></div></div>
+  </div>
+
+  <div class="badge">MINI VTUBER</div>
+  <div class="hint">Izinkan kamera untuk mencoba tracking sederhana.</div>
+</div>
+
+<script>
+const video = document.getElementById("camera");
+const avatar = document.getElementById("avatar");
+const mouth = document.getElementById("mouth");
+const status = document.getElementById("status");
+
+async function startCamera() {
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: "user" },
+      audio: false
+    });
+    video.srcObject = stream;
+    status.textContent = "Kamera aktif • gerakkan HP/wajah";
+    // Demo ringan: animasi otomatis. Tracking wajah penuh membutuhkan library/engine tambahan.
+    let t = 0;
+    function animate() {
+      t += 0.035;
+      const sway = Math.sin(t) * 2.5;
+      const bob = Math.sin(t * 1.7) * 2;
+      avatar.style.transform = `translate(${sway}px,${bob}px) rotate(${sway/3}deg)`;
+      mouth.style.height = `${7 + Math.max(0, Math.sin(t*3))*7}px`;
+      requestAnimationFrame(animate);
+    }
+    animate();
+  } catch (e) {
+    status.textContent = "Kamera belum diizinkan";
+    console.error(e);
+  }
+}
+
+if (navigator.mediaDevices?.getUserMedia) startCamera();
+else status.textContent = "Browser tidak mendukung kamera";
+</script>
+</body>
+</html>
